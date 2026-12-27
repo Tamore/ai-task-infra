@@ -1,109 +1,41 @@
-# 🚀 AI Task Processing Platform – Infrastructure & GitOps
+<picture><source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/banner-phone-dark.svg"><source media="(max-width: 640px)" srcset="assets/banner-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" alt="Task Platform deployment files. Argo CD copies the files from GitHub to a cluster. The boxes in the cluster are dashed because the app images are placeholders." width="100%"></picture>
 
-This repository contains the Kubernetes infrastructure, deployment manifests, and GitOps configuration for the AI Task Processing Platform.
+Kubernetes and Argo CD files for [Task Platform](https://github.com/Tamore/ai-task-app), a small app that sends jobs to background workers.
 
-The infrastructure is designed to deploy the application as a scalable, production-ready Kubernetes workload using Argo CD for continuous delivery and automated synchronization.
+**This is a draft, and it doesn't run the app yet.** The page, API and worker still use a placeholder image (`nginx:alpine`). I made it for a technical assessment, to practise this kind of setup, with AI coding assistance.
 
-## 🏗 Infrastructure Components
+To try the real app, use Docker Compose in [ai-task-app](https://github.com/Tamore/ai-task-app#run-it).
 
-This repository includes:
-
-- Kubernetes Deployments
-- Services
-- ConfigMaps
-- Secrets
-- Horizontal Pod Autoscalers (HPA)
-- Namespace configuration
-- Argo CD Application manifest
-
-## 📂 Repository Structure
-
-```text
-ai-task-infra/
-├── k8s/
-│   ├── namespace.yaml
-│   ├── configmap.yaml
-│   ├── secret.yaml
-│   ├── backend.yaml
-│   ├── frontend.yaml
-│   ├── worker.yaml
-│   ├── redis.yaml
-│   └── mongo.yaml
-│
-├── argocd-app.yaml
-└── README.md
-```
-
----
-
-## ☸️ GitOps Deployment Workflow
-
-The deployment follows a GitOps workflow.
+## How it is meant to work
 
 ```mermaid
-graph TD
-    A[Developer] -->|Push to GitHub| B(GitHub Repository)
-    B -->|Argo CD monitors repository| C{Argo CD}
-    C -->|Detects manifest changes| D[Syncs Kubernetes Cluster]
-    D -->|Application updated| E[(Live Application)]
+flowchart TB
+    A[Change a file on GitHub] --> B[Argo CD notices the change]
+    B --> C[Argo CD updates the cluster]
 ```
 
-## 🚀 Deployment
+## What's here
 
-### Prerequisites
+| File | What it sets up |
+|:--|:--|
+| `argocd-app.yaml` | Tells Argo CD to follow the `k8s/` folder |
+| `k8s/frontend.yaml` | The page, 1 copy (placeholder image) |
+| `k8s/backend.yaml` | The API, 2 to 10 copies (placeholder image) |
+| `k8s/worker.yaml` | The worker, 2 to 10 copies (placeholder image) |
+| `k8s/mongo.yaml`, `k8s/redis.yaml` | The database and the queue, 1 copy each |
+| `k8s/configmap.yaml`, `k8s/secret.yaml` | Settings and a sample secret |
 
-- Kubernetes cluster
-  - Minikube
-  - k3d
-  - Docker Desktop Kubernetes
-  - Amazon EKS
-- kubectl
-- Argo CD
+## Known problems
 
-### Apply Namespace & Secrets
-```bash
-kubectl apply -f k8s/namespace.yaml
-kubectl apply -f k8s/secret.yaml
-```
+- **Placeholder images:** the build in ai-task-app is supposed to fill in the real images, but it looks for image names that aren't in these files.
+- **Storage:** MongoDB uses temporary storage, and Redis has none set up. If their pods are replaced, the data and waiting jobs are lost.
+- **Scaling:** the number of workers depends on CPU use, not on how many jobs are waiting. A worker that is mostly waiting uses little CPU, so a long queue may not add more workers.
+- **Secret:** the value in `secret.yaml` is a public sample. Don't use it for anything real.
+- **Load:** I haven't tested how many jobs it can handle.
 
-### Deploy using Argo CD
-```bash
-kubectl apply -f argocd-app.yaml
-```
+## Next steps
 
-Argo CD will automatically synchronize all manifests inside the `k8s/` directory.
-
-## 📈 Scaling Strategy
-
-The platform is designed for horizontal scaling.
-
-- Backend replicas: 2–10
-- Worker replicas: 2–10
-- HPA Target CPU: 70%
-- Stateless services
-- Redis message queue
-- MongoDB persistent storage
-
-The architecture is designed to comfortably support workloads approaching 100,000 tasks/day through asynchronous processing and automatic scaling.
-
-## 🔐 Security
-
-The infrastructure follows several production-oriented practices.
-
-- Secrets separated from application configuration
-- ConfigMaps for environment configuration
-- Non-root containers (implemented at image level)
-- Kubernetes namespaces
-- GitOps deployment model
-
-
-
-## 🚀 Future Improvements
-
-- KEDA event-driven autoscaling
-- Prometheus monitoring
-- Grafana dashboards
-- Loki centralized logging
-- External Secrets Operator
-- Cert Manager
-- NGINX Ingress Controller
+1. Use the real app images.
+2. Give MongoDB and Redis permanent storage.
+3. Add workers based on the length of the queue.
+4. Stop a worker pod in the middle of a job and record what happens.
