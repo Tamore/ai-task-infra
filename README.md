@@ -2,7 +2,7 @@
 
 Kubernetes and Argo CD files for [Task Platform](https://github.com/Tamore/ai-task-app), a small app that sends jobs to background workers.
 
-**This is a draft, and it doesn't run the app yet.** The page, API and worker still use a placeholder image (`nginx:alpine`). I made it for a technical assessment, to practise this kind of setup, with AI coding assistance.
+**This is a draft, and it doesn't run the app yet.** The page, API and worker still use a placeholder image (`nginx:alpine`). I made it for a technical assessment and to practise this kind of setup.
 
 To try the real app, use Docker Compose in [ai-task-app](https://github.com/Tamore/ai-task-app#run-it).
 
